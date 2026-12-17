@@ -1,0 +1,24 @@
+{
+  "name": "job-application-tracker",
+  "version": "2.0.0",
+  "description": "Full-stack job application tracker with authentication, Kanban board, analytics funnel, follow-up reminders and CSV import/export. Node.js standard library only \u2014 zero npm dependencies.",
+  "main": "server.js",
+  "license": "MIT",
+  "author": "M Jai Vardhan Sai",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check server.js && node --check src/app.js && node --check public/app.js"
+  },
+  "keywords": [
+    "job-tracker",
+    "kanban",
+    "analytics",
+    "nodejs",
+    "rest-api",
+    "zero-dependencies"
+  ]
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track job applications with a Kanban board, analytics funnel, follow-up reminders and CSV import/export.">
+  <title>Job Application Tracker</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Crect x='7' y='8' width='5' height='16' rx='2' fill='white'/%3E%3Crect x='14' y='8' width='5' height='11' rx='2' fill='%23a5b4fc'/%3E%3Crect x='21' y='8' width='5' height='7' rx='2' fill='%23c7d2fe'/%3E%3C/svg%3E">
+</head>
+<body>
+  <section id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-brand">
+      <div class="logo logo-lg" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h1>Job Application Tracker</h1>
+      <p>Run your job search like a pipeline: Kanban board, conversion funnel,
+         follow-up reminders and CSV import/export — your data, isolated per account.</p>
+      <ul class="auth-points">
+        <li>Conversion funnel: Applied → Screening → Interview → Offer</li>
+        <li>Overdue &amp; due-soon follow-up reminders</li>
+        <li>Search, tags, filters and one-click CSV export</li>
+      </ul>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" role="tab" aria-selected="true" type="button">Sign in</button>
+        <button id="tab-register" class="auth-tab" role="tab" aria-selected="false" type="button">Create account</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label id="field-name" hidden>Full name
+          <input id="auth-name" type="text" autocomplete="name" maxlength="80" placeholder="Your name">
+        </label>
+        <label>Email
+          <input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input id="auth-password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <p id="auth-hint" class="field-hint" hidden>At least 8 characters, with a letter and a number.</p>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+        <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+      <div class="auth-divider"><span>or explore the demo</span></div>
+      <button id="demo-login" class="btn btn-ghost btn-block" type="button">Use demo account (seed data)</button>
+      <p class="auth-demo-note">demo@example.com / Demo@1234 — seeded sample applications, clearly labelled.</p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><strong>Job Tracker</strong><small>Application pipeline</small></div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="dashboard" type="button">▦&ensp;Dashboard</button>
+        <button class="nav-item" data-view="board" type="button">▤&ensp;Kanban board</button>
+        <button class="nav-item" data-view="table" type="button">☰&ensp;Applications</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <span id="user-avatar" class="avatar" aria-hidden="true">?</span>
+          <span class="user-meta"><strong id="user-name">—</strong><small id="user-email">—</small></span>
+        </div>
+        <button id="logout-btn" class="btn btn-sidebar" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title">Dashboard</h2>
+          <p id="view-subtitle" class="subtitle">Your pipeline at a glance</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Search company, role, tag…" aria-label="Search applications">
+          </label>
+          <button id="import-btn" class="btn btn-ghost" type="button">Import CSV</button>
+          <input id="import-file" type="file" accept=".csv,text/csv" hidden>
+          <a id="export-btn" class="btn btn-ghost" href="/api/export.csv">Export CSV</a>
+          <button id="add-btn" class="btn btn-primary" type="button">+ Add application</button>
+        </div>
+      </header>
+
+      <div id="loading" class="loading" hidden><span class="spinner" aria-hidden="true"></span> Loading your applications…</div>
+
+      <section id="view-dashboard" class="view">
+        <div id="stat-cards" class="stat-grid"></div>
+        <div class="dashboard-grid">
+          <article class="card"><h3>Conversion funnel</h3>
+            <p class="card-sub">Share of applied roles reaching each stage</p><div id="funnel"></div></article>
+          <article class="card"><h3>Applications per week</h3>
+            <p class="card-sub">Last 8 weeks, by applied date</p><div id="weekly-chart"></div></article>
+          <article class="card"><h3>Status distribution</h3>
+            <p class="card-sub">Where every application currently sits</p><div id="status-dist"></div></article>
+          <article class="card"><h3>Follow-up reminders</h3>
+            <p class="card-sub">Overdue and due within 7 days</p><div id="reminders"></div></article>
+        </div>
+      </section>
+
+      <section id="view-board" class="view" hidden>
+        <p class="board-hint">Drag cards between columns, or use the status menu on each card.</p>
+        <div id="board" class="board" aria-label="Kanban board"></div>
+      </section>
+
+      <section id="view-table" class="view" hidden>
+        <div class="toolbar card">
+          <label>Status<select id="filter-status"><option value="">All statuses</option></select></label>
+          <label>Work mode
+            <select id="filter-mode"><option value="">All modes</option><option>Remote</option><option>Hybrid</option><option>Onsite</option></select>
+          </label>
+          <label>Tag<input id="filter-tag" type="text" placeholder="e.g. sql" list="tag-list"><datalist id="tag-list"></datalist></label>
+          <label>Sort by
+            <select id="sort-by">
+              <option value="appliedDate">Applied date</option><option value="company">Company</option>
+              <option value="role">Role</option><option value="status">Status</option>
+              <option value="followUpDate">Follow-up date</option><option value="updatedAt">Recently updated</option>
+            </select>
+          </label>
+          <label>Order
+            <select id="sort-order"><option value="desc">Newest / Z–A</option><option value="asc">Oldest / A–Z</option></select>
+          </label>
+          <button id="clear-filters" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Company / Role</th><th>Status</th><th>Location</th><th>Salary</th>
+                <th>Applied</th><th>Follow-up</th><th>Tags</th><th><span class="sr-only">Actions</span></th>
+              </tr></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+          <div id="table-empty" class="empty" hidden>
+            <p class="empty-icon" aria-hidden="true">◎</p>
+            <h3>No applications found</h3>
+            <p>Try clearing the filters, or add your first application.</p>
+            <button class="btn btn-primary" data-action="add" type="button">+ Add application</button>
+          </div>
+          <div class="pagination">
+            <span id="page-info"></span>
+            <div>
+              <button id="page-prev" class="btn btn-ghost btn-sm" type="button">← Previous</button>
+              <button id="page-next" class="btn btn-ghost btn-sm" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">Add application</h3>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="app-form" novalidate>
+        <input id="f-id" type="hidden">
+        <div class="form-grid">
+          <label>Company *<input id="f-company" required maxlength="120" placeholder="e.g. Northwind Analytics"></label>
+          <label>Role *<input id="f-role" required maxlength="120" placeholder="e.g. Data Analyst"></label>
+          <label>Location<input id="f-location" maxlength="120" placeholder="e.g. Remote — India"></label>
+          <label>Work mode<select id="f-workMode"><option>Remote</option><option>Hybrid</option><option>Onsite</option></select></label>
+          <label>Salary<input id="f-salary" maxlength="80" placeholder="e.g. ₹6–9 LPA"></label>
+          <label>Source<input id="f-source" maxlength="80" placeholder="e.g. LinkedIn"></label>
+          <label>Applied date<input id="f-appliedDate" type="date"></label>
+          <label>Status<select id="f-status"></select></label>
+          <label>Follow-up date<input id="f-followUpDate" type="date"></label>
+          <label>Job URL<input id="f-jobUrl" type="url" placeholder="https://…"></label>
+          <label class="span-2">Tags <span class="field-hint">(comma-separated)</span>
+            <input id="f-tags" placeholder="sql, python, priority"></label>
+          <label class="span-2">Notes
+            <textarea id="f-notes" rows="3" maxlength="5000" placeholder="Interview notes, contacts, next steps…"></textarea></label>
+        </div>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <div class="modal-foot">
+          <button id="delete-btn" class="btn btn-danger-ghost" type="button" hidden>Delete</button>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost" type="button" data-action="close-modal">Cancel</button>
+          <button id="save-btn" class="btn btn-primary" type="submit">Save application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

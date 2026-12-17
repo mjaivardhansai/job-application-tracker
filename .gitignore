@@ -1,0 +1,17 @@
+node_modules/
+.env
+*.log
+data/*.json
+data/*.tmp-*
+data/*.corrupt-*
+!data/.gitkeep
+.DS_Store
+coverage/
+
+# Local env / generated
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/

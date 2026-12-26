@@ -1,6 +1,6 @@
 # Job Application Tracker
 
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-blue)
+[![CI](https://github.com/mjaivardhansai/job-application-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mjaivardhansai/job-application-tracker/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/node-18%2B-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-none%20(stdlib%20only)-green)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)

@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `CONTRIBUTING.md` — local setup and test instructions, zero-dependency,
+  data-isolation and security ground rules, pull-request steps and good
+  first contributions; linked from a new Contributing section in the README.
+
 ### Changed
 - README CI badge is now the live GitHub Actions status badge (linked to workflow runs) instead of a static badge.
 

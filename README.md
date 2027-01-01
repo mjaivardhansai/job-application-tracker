@@ -245,7 +245,7 @@ job-application-tracker/
 ├── data/                      # runtime store (gitignored, seeded on boot)
 ├── .github/workflows/ci.yml   # CI: Node 20/22/24
 ├── Dockerfile · docker-compose.yml · .env.example
-├── CHANGELOG.md · LICENSE
+├── CHANGELOG.md · CONTRIBUTING.md · LICENSE
 └── package.json               # start / test / check scripts, zero deps
 ```
 
@@ -279,6 +279,12 @@ job-application-tracker/
   converts best), goal tracking (applications/week target)
 - PWA/offline support, dark-mode toggle, keyboard shortcuts on the board
 - End-to-end browser tests (Playwright) in CI alongside the API suite
+
+## Contributing
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for how to
+run the app and tests locally, the zero-dependency and data-isolation ground
+rules, and good first contributions.
 
 ## License
 
